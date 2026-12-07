@@ -15,9 +15,9 @@
     "check:vulnerabilities": "npm audit --audit-level=high"
   },
   "devDependencies": {
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
-    "lefthook": "2.2.2"
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "lefthook": "2.2.4"
   },
   "allowScripts": {
     "lefthook": false
