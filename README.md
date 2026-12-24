@@ -1,7 +1,7 @@
 # DealniBot
 
-**Assistente pausado.** O `@DealniBot` mantém um aviso de pausa em conversas
-privadas no Telegram.
+**Projeto desativado.** O `@DealniBot` não atende mais. O código fica
+disponível para consulta.
 
 O assistente de grupo participa quando alguém o menciona ou responde a uma
 de suas mensagens. Usa o OpenRouter para conversar, interpretar imagens e
@@ -17,8 +17,8 @@ Instale os [pré-requisitos](docs/OPERACAO.md#pré-requisitos), clone o
 repositório e prepare as dependências e a configuração local.
 
 ```bash
-git clone https://github.com/dealni/dealnibot-publico.git
-cd dealnibot-publico
+git clone https://github.com/dealni/dealnibot.git
+cd dealnibot
 composer setup:dev
 bash scripts/install/configurar_credenciais.sh
 ```

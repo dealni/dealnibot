@@ -20,7 +20,7 @@ final class ContratoDeReleaseTest extends TestCase
 {
     // --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) --------
     /** Raiz do checkout e grupo de runtime no host, como em registrar_publicacao.sh. */
-    private const DIRETORIO_ESPERADO_NO_HOST = '/var/www/dealnibot';
+    private const DIRETORIO_ESPERADO_NO_HOST = '/srv/apps/dealnibot';
 
     private const GRUPO_DE_RUNTIME = 'dealnibot';
 

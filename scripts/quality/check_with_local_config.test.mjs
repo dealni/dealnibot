@@ -94,13 +94,13 @@ describe("with_local_config.sh", () => {
 
   it("recusa rodar a partir do checkout de produção", () =>
     temporario((dir) => {
-      // O `/var/www/` real não existe na máquina de desenvolvimento; o que o
+      // O `/srv/apps/` real não existe na máquina de desenvolvimento; o que o
       // teste exercita é a MESMA guarda, com a raiz resolvida cravada.
       assert.ok(fonte.includes(LINHA_DA_RAIZ), "o wrapper mudou de forma");
       const { alvo } = arvore(dir, {
         wrapper: fonte.replace(
           LINHA_DA_RAIZ,
-          `project_dir="/var/www/${bot}"`,
+          `project_dir="/srv/apps/${bot}"`,
         ),
       });
 

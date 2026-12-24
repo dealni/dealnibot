@@ -35,7 +35,7 @@ os.rename(src,dest)' "$@"\n`);
 [[ "$FAIL_COMPOSER" != "$1" ]] || exit 1
 if [[ "$1" == install ]]; then mkdir -p "$COMPOSER_VENDOR_DIR"; printf '%s' novo > "$COMPOSER_VENDOR_DIR/autoload.php"; fi\n`);
   const shellHelper = join(dir, 'helper.sh');
-  writeFileSync(shellHelper, helper.replaceAll('/var/lib/chatbots-publicacao', privateDir));
+  writeFileSync(shellHelper, helper.replaceAll('/var/lib/publicacao', privateDir));
   mkdirSync(join(project, 'scripts/deploy'), { recursive: true });
   writeFileSync(join(project, 'scripts/deploy/deploy.sh'), '# DEPLOY_DEPENDENCIAS_PREPARADAS v1\n');
   writeFileSync(join(project, 'composer.json'), '{"name":"fixture/bot","require":{}}\n');

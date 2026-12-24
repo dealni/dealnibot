@@ -9,7 +9,7 @@ env_prefix="DEALNI"
     exit 1
 }
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-[[ "$project_dir" == "/var/www/$bot_slug" ]] || { echo 'Checkout fora do caminho canônico.' >&2; exit 1; }
+[[ "$project_dir" == "/srv/apps/$bot_slug" ]] || { echo 'Checkout fora do caminho canônico.' >&2; exit 1; }
 command -v psql >/dev/null
 php -r 'exit(extension_loaded("pdo_pgsql") ? 0 : 1);'
 php "$project_dir/scripts/quality/check_env.php" "--file=/etc/$bot_slug/environment"

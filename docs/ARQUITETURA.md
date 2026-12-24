@@ -48,7 +48,7 @@ com TTL e pode ser perdido sem apagar updates já aceitos.
 | `inclusos/` | Bot API, banco, cota, inbox, roteamento, configuração, sondas, polling e snapshot, sem namespace |
 | `src/Support/` | `LoggerFactory`, `FormatadorDeContrato`, `ProcessadorDeRedacao`, `RedatorJson`, `ContextoDeExecucao`, `VersaoDoGit`, `RuntimeEnvironment`, `Sonda`, `FormatoDeImagem` |
 | `processos/` | jobs de cron: replay da inbox e snapshot |
-| `config/` | registro e remoção do webhook, modelo do cron (`crontab.txt`) e schema do ambiente (`env.schema.php`) |
+| `config/` | registro e remoção do webhook e schema do ambiente (`env.schema.php`) |
 | `database/` | `schema.sql`, migrations em `postgresql/` e histórico em `migrations/` |
 | `deploy/` | modelos de Nginx, PHP-FPM, Redis e systemd; nada é aplicado sozinho |
 | `scripts/` | `install/`, `deploy/`, `operacao/` e `quality/`; nenhum script solto na raiz |
@@ -127,7 +127,7 @@ prefixo. A lista é de [OPERACAO.md](OPERACAO.md#variáveis-de-ambiente).
 ## Processos de fundo
 
 Não há worker residente, fila externa nem unidade systemd residente da aplicação.
-O modelo `config/crontab.txt` define três jobs pelo wrapper `scripts/operacao/executar_com_ambiente.sh`, que
+Três jobs agendados rodam pelo wrapper `scripts/operacao/executar_com_ambiente.sh`, que
 carrega `/etc/dealnibot/environment`:
 
 - `processos/processar_webhook_inbox.php`, a cada minuto: retenta updates que
@@ -139,7 +139,7 @@ carrega `/etc/dealnibot/environment`:
 É possível agendar o snapshot por timer systemd. Configure uma única
 execução periódica, como descrito nas [rotinas](OPERACAO.md#rotinas-automáticas).
 
-No modelo, os três passam por `scripts/operacao/avisar_se_falhar.sh`, que leva a falha
+Os três passam por `scripts/operacao/avisar_se_falhar.sh`, que leva a falha
 ao Telegram do dono. Os dois jobs PHP usam `flock` não bloqueante. Encerramento
 abrupto que não executa o shutdown handler não é capturado como
 `Throwable`; o replay recupera a linha pela lease de 360 s. O pool fixa

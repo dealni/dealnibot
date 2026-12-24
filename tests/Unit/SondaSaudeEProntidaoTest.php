@@ -62,7 +62,7 @@ final class SondaSaudeEProntidaoTest extends TestCase
         // caiu" de "a sonda quebrou", e as duas exigem ações diferentes de
         // quem está de plantão.
         $resposta = Sonda::pronto([
-            'postgresql' => static fn (): bool => throw new RuntimeException('conexão recusada em /var/www/bot.db'),
+            'postgresql' => static fn (): bool => throw new RuntimeException('conexão recusada em /srv/apps/bot.db'),
         ]);
 
         $this->assertSame(503, $resposta['status']);
@@ -76,7 +76,7 @@ final class SondaSaudeEProntidaoTest extends TestCase
         // um mapa de ok/erro e nada mais.
         $vivo = json_encode(Sonda::vivo()['corpo']);
         $pronto = json_encode(Sonda::pronto([
-            'postgresql' => static fn (): bool => throw new RuntimeException('SQLSTATE[HY000] /var/www/dealnibot/bot.db'),
+            'postgresql' => static fn (): bool => throw new RuntimeException('SQLSTATE[HY000] /srv/apps/dealnibot/bot.db'),
             'redis' => static fn (): bool => throw new RuntimeException('connect 10.0.0.7:6379 recusado'),
         ])['corpo']);
 
@@ -84,7 +84,7 @@ final class SondaSaudeEProntidaoTest extends TestCase
         $this->assertIsString($pronto);
         foreach ([$vivo, $pronto] as $corpo) {
             $this->assertStringNotContainsString('bot.db', $corpo);
-            $this->assertStringNotContainsString('/var/www', $corpo);
+            $this->assertStringNotContainsString('/srv/apps', $corpo);
             $this->assertStringNotContainsString('6379', $corpo);
             $this->assertStringNotContainsString('SQLSTATE', $corpo);
         }

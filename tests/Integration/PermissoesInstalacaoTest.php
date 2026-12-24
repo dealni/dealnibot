@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  *
  * Só duas coisas mudam no recorte: `chown` vira uma função que registra a
  * chamada (o teste não roda como root) e a condição de produção, quando o
- * bloco tem uma, vira `true`, para o ramo da VPS rodar fora de /var/www. O
+ * bloco tem uma, vira `true`, para o ramo da VPS rodar fora de /srv/apps. O
  * `chmod`, o `install -d` e o `find` atuam de verdade, e é sobre os bits
  * resultantes que as asserções falam.
  */
@@ -27,7 +27,7 @@ final class PermissoesInstalacaoTest extends TestCase
     private const FIM_DO_BLOCO = '# Teste final das funcionalidades';
 
     /** Condição do ramo de produção, trocada por `true`; null quando o bloco não tem ramo. */
-    private const RAMO_DE_PRODUCAO = '[[ "$project_dir" == /var/www/* ]]';
+    private const RAMO_DE_PRODUCAO = '[[ "$project_dir" == /srv/apps/* ]]';
 
     /**
      * Variáveis que o bloco lê. `$1` é a raiz descartável e `$2` um diretório
@@ -139,8 +139,8 @@ final class PermissoesInstalacaoTest extends TestCase
         $ramo = self::ramoDeProducao();
         if ($ramo === null) {
             // Instalador sem ramo de produção aplica as permissões da VPS
-            // sempre: não pode haver um caminho /var/www escondido no bloco.
-            self::assertStringNotContainsString('/var/www/', $this->bloco());
+            // sempre: não pode haver um caminho /srv/apps escondido no bloco.
+            self::assertStringNotContainsString('/srv/apps/', $this->bloco());
 
             return;
         }
@@ -154,7 +154,7 @@ final class PermissoesInstalacaoTest extends TestCase
         foreach (self::PASTAS_DE_ESTADO as $pasta => $modo) {
             self::assertSame($modo, $this->modo($pasta), "{$pasta} com modo inesperado");
         }
-        self::assertSame([], preg_grep('/root:/', $this->chamadasDeChown()), 'fora de /var/www o checkout não muda de dono');
+        self::assertSame([], preg_grep('/root:/', $this->chamadasDeChown()), 'fora de /srv/apps o checkout não muda de dono');
     }
 
     /** @return array<string, array{0: string}> */

@@ -93,9 +93,9 @@ final class DeployAssetsTest extends TestCase
         $script = $diretorio . '/scripts/install/configurar_credenciais.sh';
         $fonte = file_get_contents($script);
         $this->assertIsString($fonte);
-        // Só a guarda do caminho muda: o checkout temporário faz papel de /var/www.
-        $this->assertSame(1, substr_count($fonte, '/var/www/*)'));
-        file_put_contents($script, str_replace('/var/www/*)', '*)', $fonte));
+        // Só a guarda do caminho muda: o checkout temporário faz papel de /srv/apps.
+        $this->assertSame(1, substr_count($fonte, '/srv/apps/*)'));
+        file_put_contents($script, str_replace('/srv/apps/*)', '*)', $fonte));
         $configuracao = $diretorio . '/inclusos/config.php';
         file_put_contents($configuracao, 'credencial-ficticia-a-preservar');
         foreach ([0644, 0600] as $modo) {
@@ -182,10 +182,8 @@ BASH;
     {
         $pool = file_get_contents(__DIR__ . '/../../deploy/php-fpm/dealnibot.conf');
         $nginx = file_get_contents(__DIR__ . '/../../deploy/nginx/dealnibot.conf');
-        $cron = file_get_contents(__DIR__ . '/../../config/crontab.txt');
         $this->assertIsString($pool);
         $this->assertIsString($nginx);
-        $this->assertIsString($cron);
 
         $this->assertStringContainsString("\nuser = dealnibot\n", $pool);
         $this->assertStringContainsString("\ngroup = dealnibot\n", $pool);
@@ -208,97 +206,19 @@ BASH;
         $this->assertStringNotContainsString("\npm.status_listen =", $pool);
         $this->assertStringNotContainsString("\nping.path =", $pool);
         $this->assertStringContainsString('fastcgi_read_timeout 330s', $nginx);
-        $this->assertMatchesRegularExpression('/^10 5 \* \* \* dealnibot /m', $cron);
-    }
-
-    public function testCronFixaFusoSerializaExecucaoEEvitaEmailEmSucesso(): void
-    {
-        $cron = file_get_contents(__DIR__ . '/../../config/crontab.txt');
-        $this->assertIsString($cron);
-        $this->assertSame("\n", substr($cron, -1), 'crontab precisa terminar com newline');
-        $this->assertStringContainsString("\nSHELL=/bin/bash\n", $cron);
-        $this->assertStringContainsString(
-            "\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\n",
-            $cron
-        );
-        $this->assertStringContainsString("\nCRON_TZ=America/Sao_Paulo\n", $cron);
-        $this->assertStringNotContainsString("\nDEALNI_DB_PATH=", $cron);
-        $this->assertStringNotContainsString("\nDEALNI_SNAPSHOTS_DIR=", $cron);
-        $this->assertStringContainsString('scripts/operacao/executar_com_ambiente.sh', $cron);
-
-        $this->assertSame(
-            1,
-            preg_match_all('/^10 5 \* \* \* dealnibot (.+)$/m', $cron, $linhas),
-            'deve haver exatamente um job diário com usuário explícito'
-        );
-        $comando = $linhas[1][0];
-        $this->assertStringStartsWith('/usr/local/libexec/vps-backup-maintenance.py shared 2700 /var/www/dealnibot/scripts/operacao/executar_com_ambiente.sh', $comando);
-        $this->assertStringContainsString(
-            '--lock-nonblocking /var/lib/dealnibot/cron/snapshot.lock'
-            . ' /var/www/dealnibot/scripts/operacao/avisar_se_falhar.sh snapshot --php',
-            $comando,
-        );
-        $this->assertStringContainsString('/var/www/dealnibot/processos/snapshot_banco.php', $comando);
-
-        // Silêncio em sucesso vem de `MAILTO` declarado + `>/dev/null`: o
-        // script só escreve no STDERR quando falha, e é o STDERR que o cron
-        // entrega por e-mail. A captura `output="$(... 2>&1)"` de antes fazia o
-        // mesmo trabalho com um `printf` cujo `%` precisava de escape em
-        // crontab(5) — uma linha a menos para errar.
-        $this->assertStringContainsString("\nMAILTO=root\n", $cron);
-        $this->assertStringEndsWith('>/dev/null', $comando);
-        $this->assertStringNotContainsString('2>&1', $comando);
-
-        // crontab(5): um `%` sem escape vira quebra de linha e o resto da linha
-        // vai para o stdin do comando. O `printf '%s\n'` de antes chegava ao
-        // bash como `printf '` com aspas abertas, e o cron mandava e-mail de
-        // erro de sintaxe todo dia. Só `\%` é aceito, em TODA linha de comando.
-        foreach ($this->linhasDeComandoDoCrontab($cron) as $numero => $linha) {
-            $this->assertDoesNotMatchRegularExpression(
-                '/(?<!\\\\)%/',
-                $linha,
-                "crontab linha {$numero}: `%` sem escape vira quebra de linha para o cron",
-            );
-        }
-    }
-
-    /**
-     * Linhas de comando do crontab (formato /etc/cron.d): tudo que não é
-     * comentário, linha em branco nem atribuição de variável.
-     *
-     * @return array<int, string> número da linha (1-based) => conteúdo
-     */
-    private function linhasDeComandoDoCrontab(string $cron): array
-    {
-        $comandos = [];
-        foreach (explode("\n", $cron) as $indice => $linha) {
-            if (trim($linha) === '' || str_starts_with(ltrim($linha), '#')) {
-                continue;
-            }
-            if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*=/', $linha) === 1) {
-                continue;
-            }
-            $comandos[$indice + 1] = $linha;
-        }
-        $this->assertNotSame([], $comandos, 'o crontab precisa ter ao menos uma linha de comando');
-
-        return $comandos;
     }
 
     public function testInstaladorEntregaEstadoDoMonitorELocksAoUsuarioDosJobs(): void
     {
         $instalador = file_get_contents(__DIR__ . '/../../scripts/install/instalar_linux.sh');
-        $cron = file_get_contents(__DIR__ . '/../../config/crontab.txt');
         $monitor = file_get_contents(__DIR__ . '/../../scripts/operacao/monitorar_saude.sh');
         $this->assertIsString($instalador);
-        $this->assertIsString($cron);
         $this->assertIsString($monitor);
 
         // O monitor roda como `dealnibot` e grava em /var/lib/dealnibot (padrão
         // de DEALNI_MONITOR_STATE_DIR). Com a raiz criada só por
         // `install -d .../cron`, ela nascia root:root 0755 e o job falhava a
         // cada cinco minutos.
-        $this->assertMatchesRegularExpression('/^\*\/5 \* \* \* \* dealnibot .*monitorar_saude\.sh/m', $cron);
         $this->assertStringContainsString('state_dir="${MONITOR_STATE_DIR:-${!nome:-/var/lib/$bot}}"', $monitor);
         $this->assertStringContainsString('estado_dir="/var/lib/dealnibot"', $instalador);
         $this->assertStringContainsString(
@@ -309,11 +229,9 @@ BASH;
         $this->assertStringContainsString('chmod 0700 "$estado_dir" "$estado_dir/cron"', $instalador);
         $this->assertStringContainsString('Estado do host precisa ser diretório regular, sem symlink', $instalador);
 
-        // Todo lock que o cron usa nasce arquivo regular 0600 do usuário do job.
-        preg_match_all('#/var/lib/dealnibot/cron/([a-z-]+\.lock)#', $cron, $locks);
-        $this->assertNotEmpty($locks[1]);
+        // Todo lock dos jobs nasce arquivo regular 0600 do usuário do job.
         $this->assertSame(1, preg_match('/for nome_lock in ([^;]+); do/', $instalador, $criados));
-        $this->assertEqualsCanonicalizing(array_values(array_unique($locks[1])), preg_split('/\s+/', trim($criados[1])));
+        $this->assertEqualsCanonicalizing(['snapshot.lock', 'webhook-inbox.lock'], preg_split('/\s+/', trim($criados[1])));
         $this->assertStringContainsString(
             'install -o "$runtime_user" -g "$runtime_group" -m 0600 /dev/null "$caminho_lock"',
             $instalador,

@@ -7,7 +7,7 @@ set -euo pipefail
 # --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) ----------
 bot_slug="dealnibot"
 env_prefix="DEALNI"
-expected_dir="/var/www/dealnibot"
+expected_dir="/srv/apps/dealnibot"
 environment_file="/etc/dealnibot/environment"
 fpm_environment_file="/etc/dealnibot/fpm.environment"
 redis_port_default="6380"

@@ -53,7 +53,7 @@ composer install -d tools/phpcpd              # PHPCPD
 
 gitleaks ausente reprova tanto no pre-commit quanto no `check:all`.
 
-## Aviso de pausa no Telegram
+## Aviso de desativação no Telegram
 
 O [serviço systemd do aviso](../deploy/systemd/dealnibot-aviso-encerramento.service)
 executa `responder_encerramento.php`. A unidade e o arquivo conservam os
@@ -216,7 +216,7 @@ sudo -u dealnibot psql -h /var/run/postgresql -d dealnibot -c 'TABLE schema_migr
 
 ## Modelos de instalação
 
-Os modelos e scripts de publicação no host usam `/var/www/dealnibot` como
+Os modelos e scripts de publicação no host usam `/srv/apps/dealnibot` como
 diretório de instalação. Essa convenção vale para a publicação que usa esses
 scripts.
 
@@ -225,7 +225,7 @@ scripts.
 | Nginx | `deploy/nginx/dealnibot.conf` |
 | PHP-FPM | pool e configuração do mestre em `deploy/php-fpm/` |
 | Redis | `deploy/redis/dealnibot.conf`, com instância dedicada |
-| Agendamentos | `config/crontab.txt` e modelos em `deploy/systemd/` |
+| Agendamentos | [rotinas automáticas](#rotinas-automáticas) e modelos em `deploy/systemd/` |
 | Ambiente e credenciais | `.env.example` e `inclusos/config.example.php` |
 
 ### Identidade e Redis do bot
@@ -274,13 +274,13 @@ continuar detectando mudanças posteriores no PHP ou nas extensões do host.
 Suítes unitárias, contratos e análise estática continuam nos gates locais;
 saúde HTTP/FPM, banco e Redis são conferidos no ambiente publicado.
 
-No host, como root e em `/var/www/dealnibot`:
+No host, como root e em `/srv/apps/dealnibot`:
 `DEPLOY_CONFIRM=dealnibot scripts/deploy/publicar.sh --esperado=SHA_COMPLETO`,
 chamado direto, porque o checkout é do root. Esse publicador suspende/drena o
 runtime, troca o checkout e ativa a publicação sob lock. Seu preparo interno,
 `scripts/deploy/deploy.sh`, executa estas etapas:
 
-1. exige checkout em `/var/www/dealnibot`, `main` limpa, `inclusos/config.php`
+1. exige checkout em `/srv/apps/dealnibot`, `main` limpa, `inclusos/config.php`
    e `/etc/dealnibot/environment`;
 2. remove do ambiente as chaves aposentadas
    (`scripts/deploy/sanear_ambiente_legado.sh`, com cópia datada ao lado);
@@ -300,7 +300,7 @@ O fluxo completo é `scripts/deploy/publicar.sh`, que atualiza e ativa sob lock.
 como root:
 
 ```bash
-cd /var/www/dealnibot
+cd /srv/apps/dealnibot
 DEPLOY_CONFIRM=dealnibot scripts/deploy/publicar.sh --esperado=SHA_COMPLETO_DE_ORIGIN_MAIN
 ```
 
@@ -344,7 +344,7 @@ abaixo serve só ao FPM global. O arquivo derivado não se edita à mão. O mest
 variáveis `REDIS_*` de instalações distintas se sobrescrevam.
 
 ```bash
-cd /var/www/dealnibot
+cd /srv/apps/dealnibot
 DEPLOY_CONFIRM=dealnibot scripts/deploy/preparar_fpm.sh
 install -d -m 0755 /etc/systemd/system/php8.5-fpm.service.d
 install -m 0644 deploy/systemd/php8.5-fpm-dealnibot-environment.conf \
@@ -375,7 +375,7 @@ O `.release.json` (gravado por `scripts/deploy/registrar_publicacao.sh`) guarda
 bot, origem (`deploy`/`rollback`), commit, commit anterior, tag, `git describe`,
 SHA-256 do `composer.lock`, quem publicou e o instante UTC. É gitignorado:
 descreve o host. A gravação é atômica, recusa symlink e usa `0640` com grupo
-`dealnibot` em `/var/www/dealnibot` (`0600` fora dele).
+`dealnibot` em `/srv/apps/dealnibot` (`0600` fora dele).
 
 O SHA basta como identidade; tag `vX.Y.Z` é opcional. O campo `version` de log,
 `/health` e `/ready` é a tag exata ou o commit curto do carimbo; sem carimbo,
@@ -417,17 +417,10 @@ em [Runbooks de incidente](#runbooks-de-incidente).
 
 ## Rotinas automáticas
 
-O modelo `config/crontab.txt` destina-se ao cron de sistema (formato de
-`/etc/cron.d/`) e usa `CRON_TZ=America/Sao_Paulo`. Use um único agendamento
-para cada rotina. Se o snapshot for instalado como timer systemd, retire
-a linha correspondente da tabela cron do seu ambiente.
-
-A linha de snapshot no modelo usa `/usr/local/libexec/vps-backup-maintenance.py`
-para coordenar a execução com a manutenção do sistema. O supervisor e o lock
-do host são externos a este projeto. Em instalação própria com agendamento
-isolado, adapte a cópia instalada do cron para começar diretamente em
-`scripts/operacao/executar_com_ambiente.sh`, preservando o lock do snapshot.
-Coordene o agendamento com a manutenção do seu host.
+O repositório não inclui uma tabela cron. Crie a sua no cron de sistema, com
+`CRON_TZ=America/Sao_Paulo` e o usuário do bot em cada linha. Use um único
+agendamento para cada rotina. Se o snapshot for instalado como timer systemd,
+não o inclua na tabela cron.
 
 | Job | Quando | Como conferir |
 |---|---|---|
@@ -454,17 +447,9 @@ O STDOUT de rotina vai para `/dev/null`. O cron encaminha STDERR ao
 destinatário de `MAILTO` pelo `/usr/sbin/sendmail` do host, desde que o
 transporte de e-mail esteja configurado.
 
-Use os comandos abaixo para reinstalar o modelo em uma instância que use
-as três rotinas do cron. Guarde a tabela anterior fora de `/etc/cron.d` para
-evitar que o cron leia as duas cópias.
-
-```bash
-cp -p /etc/cron.d/dealnibot /root/cron.d-dealnibot.bak-$(date -u +%Y%m%dT%H%M%SZ)
-install -o root -g root -m 0644 /var/www/dealnibot/config/crontab.txt /etc/cron.d/dealnibot
-diff /var/www/dealnibot/config/crontab.txt /etc/cron.d/dealnibot
-```
-
-Para conferir:
+Mantenha apenas `/etc/cron.d/dealnibot`, com dono `root:root` e modo `0644`.
+Guarde as credenciais no arquivo de ambiente. O publicador suspende a tabela
+com modo `0600` e restaura o modo `0644` ao reativá-la. Para conferir:
 
 ```bash
 systemctl is-enabled --quiet cron && systemctl is-active --quiet cron
@@ -778,7 +763,7 @@ o [contrato do checkpoint](DADOS.md#checkpoint-de-entrega-de-respostas-de-ia).
 
 ### Servidor web
 
-Nginx em subdomínio próprio, checkout em `/var/www/dealnibot`. `deploy/` é
+Nginx em subdomínio próprio, checkout em `/srv/apps/dealnibot`. `deploy/` é
 modelo: nada é aplicado sozinho, nem por `scripts/install/provision_host.sh`.
 
 | Arquivo | Instalar como |
@@ -788,7 +773,6 @@ modelo: nada é aplicado sozinho, nem por `scripts/install/provision_host.sh`.
 | `deploy/php-fpm/dealnibot-master.conf` | `/etc/php/8.5/fpm/dealnibot-master.conf` |
 | `deploy/systemd/php8.5-fpm-dealnibot.service` | unit do mestre exclusivo |
 | `.env.example` | `/etc/dealnibot/environment` |
-| `config/crontab.txt` | `/etc/cron.d/dealnibot` |
 
 O virtual host expõe `/` e `/index.php` para `GET`/`HEAD`. Ambas redirecionam
 com 302 quando `DEALNI_BOT_USERNAME` está configurado e respondem 404
@@ -814,7 +798,7 @@ O pool isola usuário, socket, ambiente (`clear_env = yes`) e capacidade, mas
 **não é uma fronteira completa de segurança**: pools do mesmo mestre
 compartilham, por exemplo, o OPcache. As permissões continuam obrigatórias.
 
-O checkout pertence ao root. Em `/var/www`, `instalar_linux.sh` (via
+O checkout pertence ao root. Em `/srv/apps`, `instalar_linux.sh` (via
 `scripts/install/provision_host.sh`) aplica `root:dealnibot` à árvore, tira escrita do
 grupo e acesso de outros, e deixa a raiz em `0751`. O `config.php` fica
 `root:dealnibot 0640`. O runtime grava só em `logs/`, em `DEALNI_SNAPSHOTS_DIR`
@@ -824,10 +808,10 @@ dentro (os dois `dealnibot 0700`) e os locks do cron `0600`. Snapshot fora do
 checkout só é criado se a variável estiver no ambiente do instalador.
 
 ```bash
-useradd --system --home /var/www/dealnibot --shell /usr/sbin/nologin dealnibot
-chown root:dealnibot /var/www/dealnibot/inclusos/config.php
-chmod 0640 /var/www/dealnibot/inclusos/config.php
-install -d -o dealnibot -g dealnibot -m 0700 /var/www/dealnibot/logs /var/www/dealnibot/snapshots
+useradd --system --home /srv/apps/dealnibot --shell /usr/sbin/nologin dealnibot
+chown root:dealnibot /srv/apps/dealnibot/inclusos/config.php
+chmod 0640 /srv/apps/dealnibot/inclusos/config.php
+install -d -o dealnibot -g dealnibot -m 0700 /srv/apps/dealnibot/logs /srv/apps/dealnibot/snapshots
 ```
 
 O pool usa `pm = dynamic`, `pm.max_children = 8` (o aviso
@@ -850,14 +834,17 @@ uma fronteira equivalente no seu ambiente.
 
 ### Primeira instalação em host novo
 
-1. Prepare um checkout Git em `/var/www/dealnibot` com a referência que
+1. Prepare um checkout Git em `/srv/apps/dealnibot` com a referência que
    deseja publicar disponível em `origin/main`. Instale o runtime, as
    extensões, PostgreSQL, Redis, Nginx e Composer conforme os
    [pré-requisitos](#pré-requisitos). Crie o usuário e os diretórios definidos nos
    [modelos](#isolamento-do-pool-e-do-usuário). Os scripts
    `provision_host.sh` e `instalar_linux.sh` exigem o supervisor e o lock
-   externos de [coordenação dos backups](#rotinas-automáticas). Use o
-   provisionamento manual em um host que dispense essa infraestrutura.
+   externos de coordenação dos backups. O instalador verifica
+   `/usr/local/libexec/coordenacao-backup.py` (modo `0755`) e
+   `/run/lock/coordenacao-backup.lock` (modo `0644`), ambos arquivos regulares
+   de `root:root`, sem links. Se o host dispensa essa infraestrutura, faça
+   o provisionamento manual.
 2. Criar `/etc/dealnibot/environment` a partir de `.env.example`, com dono
    `root:dealnibot` e modo `0640`. Substitua o hostname de exemplo pela URL
    HTTPS da sua instalação e preencha `DEALNI_BOT_USERNAME` para ativar o
@@ -876,7 +863,7 @@ uma fronteira equivalente no seu ambiente.
    esse FPM parado até a publicação. As credenciais do passo 4 precisam existir
    antes da validação. O fluxo novo não aceita o mestre compartilhado.
 7. Instalar virtual host e certificado ([Servidor web](#servidor-web)).
-8. Conferir os locks e instalar `config/crontab.txt` em `/etc/cron.d/dealnibot`
+8. Conferir os locks e criar a tabela cron do bot em `/etc/cron.d/dealnibot`
    ([Rotinas](#rotinas-automáticas)) antes do publicador, para que a suspensão
    e drenagem sejam comprovadas. Registre o webhook pelo ambiente do host:
    `scripts/operacao/executar_com_ambiente.sh --php config/config_webhook.php`.
@@ -892,7 +879,7 @@ uma fronteira equivalente no seu ambiente.
 O fluxo canônico é `DEPLOY_CONFIRM=dealnibot scripts/deploy/publicar.sh
 --esperado=SHA_COMPLETO_DE_ORIGIN_MAIN`. O publicador exige `main` limpa,
 confirma o SHA após `fetch` e adquire um lock exclusivo root em
-`/var/lib/chatbots-publicacao/dealnibot.lock`. O mesmo descritor permanece aberto
+`/var/lib/publicacao/dealnibot.lock`. O mesmo descritor permanece aberto
 na atualização do checkout, preparo, restart e verificação. Após rollback,
 aceita também HEAD detached quando o carimbo comprova `origem=rollback`, commit,
 checkout e bot corretos e a árvore está limpa. A branch `main` precisa ser
@@ -930,13 +917,13 @@ mantém serviços parados e cron suspenso, com mensagem de publicação incomple
 Não restaura o banco.
 
 Antes da troca, o fluxo preserva ferramentas e um manifesto privado em
-`/var/lib/chatbots-publicacao/dealnibot.recuperacao`. O manifesto contém projeto,
+`/var/lib/publicacao/dealnibot.recuperacao`. O manifesto contém projeto,
 SHA de origem e de destino, SHA das ferramentas, estado e hashes dos arquivos;
 não contém ambiente nem credenciais. Essa cópia continua disponível se o
 checkout antigo não possuir os helpers novos. Confira a causa antes de retomar:
 
 ```bash
-RECOVERY_CONFIRM=dealnibot /var/lib/chatbots-publicacao/dealnibot.recuperacao/scripts/deploy/recuperar_publicacao.sh
+RECOVERY_CONFIRM=dealnibot /var/lib/publicacao/dealnibot.recuperacao/scripts/deploy/recuperar_publicacao.sh
 ```
 
 O runner exige root, diretório privado canônico, permissões e hashes corretos,

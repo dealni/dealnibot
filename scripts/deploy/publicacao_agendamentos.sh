@@ -95,10 +95,10 @@ publicacao_preparar_agendamentos() {
     local bot="$1"
     publicacao_bot="$bot"
     publicacao_cron_original="/etc/cron.d/$bot"
-    publicacao_cron_guardado="/var/lib/chatbots-publicacao/$bot.cron.suspenso"
-    publicacao_quiescido="/var/lib/chatbots-publicacao/$bot.quiescido"
+    publicacao_cron_guardado="/var/lib/publicacao/$bot.cron.suspenso"
+    publicacao_quiescido="/var/lib/publicacao/$bot.quiescido"
     publicacao_agendamentos_ja_suspensos=0
-    if [[ -e "$publicacao_cron_guardado" || -e "/var/lib/chatbots-publicacao/$bot.timers.suspensos" ]]; then
+    if [[ -e "$publicacao_cron_guardado" || -e "/var/lib/publicacao/$bot.timers.suspensos" ]]; then
         publicacao_agendamentos_ja_suspensos=1
     fi
     publicacao_cron_restaurar=0
@@ -106,8 +106,8 @@ publicacao_preparar_agendamentos() {
     if ! declare -p publicacao_timers >/dev/null 2>&1; then publicacao_timers=(); fi
     if ! declare -p publicacao_timers_opcionais >/dev/null 2>&1; then publicacao_timers_opcionais=(); fi
     publicacao_selecionar_timers_instalados
-    publicacao_timers_guardados="/var/lib/chatbots-publicacao/$bot.timers.suspensos"
-    publicacao_scanner="/var/lib/chatbots-publicacao/$bot.processos.php"
+    publicacao_timers_guardados="/var/lib/publicacao/$bot.timers.suspensos"
+    publicacao_scanner="/var/lib/publicacao/$bot.processos.php"
     cp "${publicacao_ferramentas_dir:?Ferramentas obrigatórias}/publicacao_processos.php" "$publicacao_scanner"
     chmod 0600 "$publicacao_scanner"
     publicacao_inspecionar_crons
@@ -189,7 +189,11 @@ publicacao_restaurar_agendamentos() {
     local timer
     if ((publicacao_cron_restaurar == 1)) && [[ -f "$publicacao_cron_guardado" ]]; then
         [[ ! -e "$publicacao_cron_original" ]] || return 1
-        mv -- "$publicacao_cron_guardado" "$publicacao_cron_original"
+        chmod 0644 "$publicacao_cron_guardado" || return 1
+        if ! mv -- "$publicacao_cron_guardado" "$publicacao_cron_original"; then
+            chmod 0600 "$publicacao_cron_guardado"
+            return 1
+        fi
     fi
     if [[ -f "$publicacao_timers_guardados" ]]; then
         while IFS= read -r timer; do
@@ -203,10 +207,15 @@ publicacao_restaurar_agendamentos() {
 }
 
 publicacao_reter_agendamentos() {
+    local codigo=0
     if [[ -f "$publicacao_cron_original" && ! -e "$publicacao_cron_guardado" ]]; then
-        mv -- "$publicacao_cron_original" "$publicacao_cron_guardado" || return 1
+        if ! mv -- "$publicacao_cron_original" "$publicacao_cron_guardado" ||
+            ! chmod 0600 "$publicacao_cron_guardado"; then
+            codigo=1
+        fi
     fi
-    publicacao_parar_timers
+    publicacao_parar_timers || codigo=1
+    return "$codigo"
 }
 
 publicacao_pode_restaurar_agendamentos_anteriores() {

@@ -15,7 +15,7 @@ function fixture(body) {
   for (const file of files) cpSync(join(root, 'scripts/deploy', file), join(project, 'scripts/deploy', file));
   cpSync(join(root, 'scripts/quality/validar_sonda_publicada.php'), join(project, 'scripts/quality/validar_sonda_publicada.php'));
   const manager = join(project, 'scripts/deploy/publicacao_bundle.php');
-  writeFileSync(manager, readFileSync(manager, 'utf8').replace("const RAIZ_BUNDLES = '/var/lib/chatbots-publicacao';", `const RAIZ_BUNDLES = '${locks}';`).replace("const RAIZ_CHECKOUTS = '/var/www';", `const RAIZ_CHECKOUTS = '${projects}';`).replace('const UID_BUNDLE = 0;', `const UID_BUNDLE = ${process.getuid()};`));
+  writeFileSync(manager, readFileSync(manager, 'utf8').replace("const RAIZ_BUNDLES = '/var/lib/publicacao';", `const RAIZ_BUNDLES = '${locks}';`).replace("const RAIZ_CHECKOUTS = '/srv/apps';", `const RAIZ_CHECKOUTS = '${projects}';`).replace('const UID_BUNDLE = 0;', `const UID_BUNDLE = ${process.getuid()};`));
   const run = (...args) => spawnSync('php', [manager, ...args], { encoding: 'utf8' });
   try { body({ dir, locks, project, bot, run, bundle: join(locks, bot + '.recuperacao') }); } finally { rmSync(dir, { recursive: true, force: true }); }
 }

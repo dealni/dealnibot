@@ -26,7 +26,7 @@ fi
 set -euo pipefail
 # --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) --------
 bot_slug="dealnibot"
-expected_dir="/var/www/dealnibot"
+expected_dir="/srv/apps/dealnibot"
 servicos_extras=()
 publicacao_timers=("dealnibot-snapshot-recencia.timer" "dealnibot-backup-local.timer")
 publicacao_timers_opcionais=("dealnibot-snapshot-recencia.timer" "dealnibot-backup-local.timer")

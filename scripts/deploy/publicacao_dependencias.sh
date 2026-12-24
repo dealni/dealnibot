@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Preparo isolado; só o consumidor, sob lock e com runtime parado, troca vendor.
 publicacao_dependencias_validar_diretorio() {
-    local diretorio="$1" bot="$2" raiz=/var/lib/chatbots-publicacao
+    local diretorio="$1" bot="$2" raiz=/var/lib/publicacao
     [[ "$bot" =~ ^[a-z0-9]+$ && "$(id -u)" == 0 \
         && "$diretorio" == "$raiz/$bot.dependencias."* \
         && "$(dirname "$diretorio")" == "$raiz" \
@@ -40,7 +40,7 @@ publicacao_preparar_dependencias() {
         echo 'Destino sem contrato de dependências preparadas; publicação recusada antes da pausa.' >&2; return 1;
     }
     [[ -z "$(git -C "$projeto" ls-tree "$alvo" -- vendor)" ]] || return 1
-    publicacao_dependencias_dir="$(mktemp -d "/var/lib/chatbots-publicacao/$bot.dependencias.XXXXXX")" || return 1
+    publicacao_dependencias_dir="$(mktemp -d "/var/lib/publicacao/$bot.dependencias.XXXXXX")" || return 1
     publicacao_dependencias_validar_diretorio "$publicacao_dependencias_dir" "$bot" || return 1
     [[ "$(stat -c '%d' "$publicacao_dependencias_dir")" == "$(stat -c '%d' "$projeto")" ]] || {
         echo 'Preparo e checkout exigem o mesmo filesystem para trocar vendor por rename.' >&2; return 1;

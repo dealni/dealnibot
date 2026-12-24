@@ -1,5 +1,5 @@
 [Unit]
-Description=Aviso de pausa do DealniBot em conversas privadas
+Description=Aviso de desativação do DealniBot em conversas privadas
 Wants=network-online.target
 After=network-online.target
 
@@ -14,7 +14,7 @@ DynamicUser=yes
 PrivateTmp=yes
 ProtectSystem=strict
 ProtectHome=yes
-InaccessiblePaths=-/var/www/dealnibot -/var/backups/servicos-desativados/dealnibot
+InaccessiblePaths=-/srv/apps/dealnibot
 InaccessiblePaths=-/etc/dealnibot -/var/lib/dealnibot -/var/backups/dealnibot -/var/log/php8.5-fpm-dealnibot
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

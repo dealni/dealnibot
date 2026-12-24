@@ -158,7 +158,7 @@ final class ContextoDeExecucaoGitTest extends TestCase
     public static function caminhosProvider(): array
     {
         return [
-            'posix absoluto' => ['/var/www/bot/.git', true],
+            'posix absoluto' => ['/srv/apps/bot/.git', true],
             'windows com barra invertida' => ['C:\\repo\\.git', true],
             'windows com barra' => ['D:/repo/.git', true],
             'relativo' => ['../repo/.git', false],

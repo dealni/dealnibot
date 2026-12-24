@@ -10,10 +10,10 @@ if [[ "$(id -u)" != 0 || ! "$bot" =~ ^[a-z0-9]+$ || "$#" != 0 ]]; then
     echo 'Recuperação exige root e RECOVERY_CONFIRM com o nome do bot.' >&2
     exit 2
 fi
-bundle="/var/lib/chatbots-publicacao/$bot.recuperacao"
+bundle="/var/lib/publicacao/$bot.recuperacao"
 # Só execute ferramentas após verificar a cadeia privada de diretórios.
-[[ -d /var/lib/chatbots-publicacao && ! -L /var/lib/chatbots-publicacao \
-    && "$(stat -c '%u:%g:%a' /var/lib/chatbots-publicacao)" == '0:0:700' \
+[[ -d /var/lib/publicacao && ! -L /var/lib/publicacao \
+    && "$(stat -c '%u:%g:%a' /var/lib/publicacao)" == '0:0:700' \
     && -d "$bundle" && ! -L "$bundle" \
     && "$(stat -c '%u:%g:%a' "$bundle")" == '0:0:700' ]] || exit 1
 validador="$bundle/scripts/deploy/publicacao_bundle.php"

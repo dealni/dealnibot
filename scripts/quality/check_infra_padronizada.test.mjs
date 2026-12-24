@@ -27,7 +27,7 @@ function releaseFixture(dir) {
   writeFileSync(join(dir, "composer.lock"), "{}");
   writeFileSync(join(dir, ".gitignore"), ".release.json\nsentinela\n");
   let code = readFileSync(join(root, "scripts/deploy/registrar_publicacao.sh"), "utf8");
-  code = code.replace(`expected_dir="/var/www/${bot}"`, `expected_dir="${dir}"`)
+  code = code.replace(`expected_dir="/srv/apps/${bot}"`, `expected_dir="${dir}"`)
     .replace(`runtime_group="${bot}"`, `runtime_group="${statSync(dir).gid}"`);
   const script = join(dir, "scripts/deploy/registrar_publicacao.sh");
   writeFileSync(script, code);

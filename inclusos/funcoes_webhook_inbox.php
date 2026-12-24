@@ -333,7 +333,7 @@ function processarProximoUpdateWebhook(
  * gravação na inbox, o ACK e o roteamento inteiro (a chamada paga ao provedor,
  * quando houver). É `info` e respeita LOGS_ATIVO: é rotina, não falha. O
  * replay do cron não passa por aqui, porque no CLI todo evento também vai ao
- * STDERR, e o STDERR do cron é reservado para falha (config/crontab.txt).
+ * STDERR, e o STDERR do cron é reservado para falha.
  *
  * @param 'vazio'|'processado'|'falha' $desfecho
  */

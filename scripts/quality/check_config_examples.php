@@ -121,8 +121,7 @@ try {
             }
         }
 
-        // O cron carrega este mesmo .env pelo wrapper versionado; duplicar a
-        // chave em config/crontab.txt criaria uma segunda fonte de verdade.
+        // As rotinas agendadas carregam este mesmo .env pelo wrapper versionado.
         $templates = ['.env.example' => $environmentExample];
 
         foreach ($chavesOpcionaisQueTravamFuncionalidade as $chave) {

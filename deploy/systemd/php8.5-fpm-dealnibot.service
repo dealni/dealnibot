@@ -29,7 +29,7 @@ ProtectControlGroups=true
 RestrictRealtime=true
 RestrictSUIDSGID=true
 RestrictNamespaces=true
-ReadWritePaths=/run/php /var/log/php8.5-fpm-dealnibot /var/www/dealnibot/logs
+ReadWritePaths=/run/php /var/log/php8.5-fpm-dealnibot /srv/apps/dealnibot/logs
 
 [Install]
 WantedBy=multi-user.target

@@ -220,7 +220,7 @@ ratchets ficam somente leitura.
 | `commit-msg` | `npm exec --offline -- commitlint --edit "{1}"` |
 | `pre-push` | `bash scripts/quality/with_local_config.sh composer check:all`, sem regravar baselines |
 
-`with_local_config.sh` fixa `CI=1`, recusa rodar sob `/var/www/` e sobe o
+`with_local_config.sh` fixa `CI=1`, recusa rodar sob `/srv/apps/` e sobe o
 PostgreSQL descartável. Os hooks são instalados pelo `npm ci` (`prepare` roda
 `lefthook install --reset-hooks-path`); `lefthook.yml` usa o binário de
 `node_modules` e `assert_lefthook_installed: true`. O `commitlint.config.mjs`

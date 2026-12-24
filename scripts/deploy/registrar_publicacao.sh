@@ -44,7 +44,7 @@ if [[ "$OSTYPE" == darwin* ]]; then
 fi
 
 # --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) --------
-expected_dir="/var/www/dealnibot"
+expected_dir="/srv/apps/dealnibot"
 runtime_group="dealnibot"
 # --- FIM DOS DADOS; daqui para baixo o código é canônico --------------------
 

@@ -64,10 +64,10 @@ Português no domínio, inglês na infraestrutura
 
 ## Estado do projeto
 
-O assistente está pausado. Os fluxos acima descrevem o comportamento de uma
+O assistente está desativado. Os fluxos acima descrevem o comportamento de uma
 instalação própria. O projeto inclui ainda um serviço independente que envia
-um aviso de pausa em conversas privadas.
-[Aviso de pausa](OPERACAO.md#aviso-de-pausa-no-telegram).
+um aviso de desativação em conversas privadas.
+[Aviso de desativação](OPERACAO.md#aviso-de-desativação-no-telegram).
 
 ## O que o sistema não faz
 

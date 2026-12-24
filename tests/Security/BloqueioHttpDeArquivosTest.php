@@ -69,7 +69,7 @@ final class BloqueioHttpDeArquivosTest extends TestCase
             $conteudo,
             'fastcgi_pass unix:/run/php/php8.5-fpm-dealnibot.sock;'
         ));
-        $this->assertStringContainsString('root /var/www/dealnibot;', $conteudo);
+        $this->assertStringContainsString('root /srv/apps/dealnibot;', $conteudo);
         foreach (['index.php', 'bot_web.php', 'health.php', 'ready.php'] as $arquivo) {
             $this->assertStringContainsString(
                 'fastcgi_param SCRIPT_FILENAME $document_root/' . $arquivo . ';',

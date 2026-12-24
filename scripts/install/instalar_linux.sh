@@ -46,8 +46,8 @@ verificar_coordenacao_backup() {
   if ! python3 -I - <<'PY_BACKUP_COORDINATION'
 import os, stat, sys
 try:
-    for path, mode in [('/usr/local/libexec/vps-backup-maintenance.py', 0o755),
-                       ('/run/lock/vps-backup-maintenance.lock', 0o644)]:
+    for path, mode in [('/usr/local/libexec/coordenacao-backup.py', 0o755),
+                       ('/run/lock/coordenacao-backup.lock', 0o644)]:
         info = os.lstat(path)
         if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0
                 or info.st_gid != 0 or stat.S_IMODE(info.st_mode) != mode
@@ -67,7 +67,7 @@ verificar_coordenacao_backup || exit 1
 # Na VPS o runtime pertence exclusivamente ao bot; fora dela usa o usuário local.
 runtime_user="${DEALNI_RUNTIME_USER:-}"
 if [[ -z "$runtime_user" ]]; then
-    if [[ "$project_dir" == /var/www/* ]]; then
+    if [[ "$project_dir" == /srv/apps/* ]]; then
         runtime_user=dealnibot
     else
         runtime_user="${SUDO_USER:-$(id -un)}"
@@ -97,7 +97,7 @@ echo "Dependências básicas instaladas!"
 # (composer.json exige ">=8.5.12 <8.6"); o repositório ondrej/php fornece a
 # linha 8.5 nas versões de Ubuntu/Debian que ainda não a empacotam.
 echo "Instalando PHP 8.5 e extensões necessárias..."
-if ! apt-cache policy php8.5-cli 2>/dev/null | grep -q 'Candidate: [0-9]'; then
+if ! apt-cache policy php8.5-cli 2>/dev/null | grep 'Candidate: [0-9]' >/dev/null; then
     echo "Adicionando o repositório ppa:ondrej/php (fornece PHP 8.5)..."
     "${sudo_cmd[@]}" apt-get install -y --no-install-recommends \
         software-properties-common > /dev/null
@@ -202,7 +202,7 @@ fi
 # criada só com `install -d .../cron`, a raiz nasceria root:root 0755 e o
 # monitor falharia a cada execução ao gravar monitor-saude.estado. Os locks
 # continuam arquivos regulares 0600; symlink é recusado, nunca seguido.
-if [[ "$project_dir" == /var/www/* ]]; then
+if [[ "$project_dir" == /srv/apps/* ]]; then
     estado_dir="/var/lib/dealnibot"
     for caminho in "$estado_dir" "$estado_dir/cron"; do
         if [[ -L "$caminho" || ( -e "$caminho" && ! -d "$caminho" ) ]]; then
@@ -245,7 +245,7 @@ done
 # Na VPS o runtime lê o código, mas não pode substituir manifestos, executáveis
 # ou código: a árvore inteira, a raiz inclusive, fica com root.
 arquivo=inclusos/config.php
-if [[ "$project_dir" == /var/www/* ]]; then
+if [[ "$project_dir" == /srv/apps/* ]]; then
     "${sudo_cmd[@]}" chown -R root:"$runtime_group" "$project_dir"
     "${sudo_cmd[@]}" chmod -R g-w,o-rwx "$project_dir"
     "${sudo_cmd[@]}" chmod -R g+rX "$project_dir"

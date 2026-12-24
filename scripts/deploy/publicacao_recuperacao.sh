@@ -7,7 +7,7 @@ publicacao_criar_bundle() {
 }
 publicacao_marcar_bundle() {
     [[ "$(id -u)" == 0 ]] || return 1
-    php "/var/lib/chatbots-publicacao/${bot_slug:?}.recuperacao/scripts/deploy/publicacao_bundle.php" estado "${bot_slug:?}" "$1"
+    php "/var/lib/publicacao/${bot_slug:?}.recuperacao/scripts/deploy/publicacao_bundle.php" estado "${bot_slug:?}" "$1"
 }
 publicacao_validar_retomada() {
     local dados projeto alvo
@@ -17,7 +17,7 @@ publicacao_validar_retomada() {
     export publicacao_recuperacao_operacao
     publicacao_recuperacao_operacao="$(printf '%s\n' "$dados" | sed -n '4p')"
     [[ "$(git rev-parse HEAD)" == "$alvo" && "$projeto" == "${project_dir:?}" && "$alvo" == "${destino:?}" \
-        && "${publicacao_ferramentas_dir:?}" == "/var/lib/chatbots-publicacao/${bot_slug:?}.recuperacao/scripts/deploy" ]] || {
+        && "${publicacao_ferramentas_dir:?}" == "/var/lib/publicacao/${bot_slug:?}.recuperacao/scripts/deploy" ]] || {
         echo 'Retomada exige o bundle privado, projeto e alvo registrados.' >&2; return 1;
     }
 }

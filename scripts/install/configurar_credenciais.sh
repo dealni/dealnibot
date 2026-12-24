@@ -13,7 +13,7 @@ fi
 # Na VPS o pool lê o arquivo pelo grupo (root:dealnibot, ver instalar_linux.sh).
 modo=600
 case "$(pwd -P)" in
-    /var/www/*) modo=640 ;;
+    /srv/apps/*) modo=640 ;;
 esac
 
 if [ -f "$configuracao" ]; then

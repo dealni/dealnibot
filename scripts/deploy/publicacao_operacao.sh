@@ -14,7 +14,7 @@ publicacao_lock_identico() {
 }
 
 publicacao_adquirir_lock() {
-    local bot="$1" diretorio="${2:-/var/lib/chatbots-publicacao}" arquivo
+    local bot="$1" diretorio="${2:-/var/lib/publicacao}" arquivo
     [[ "$bot" =~ ^[a-z0-9]+$ && "$(id -u)" == 0 ]] || { echo 'Publicação exige root e nome de bot válido.' >&2; return 1; }
     command -v flock >/dev/null || { echo 'flock é obrigatório para publicar.' >&2; return 1; }
     [[ "$diretorio" == /* && ! -L "$diretorio" ]] || return 1

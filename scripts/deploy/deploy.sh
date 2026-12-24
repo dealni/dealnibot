@@ -43,7 +43,7 @@ fi
 set -euo pipefail
 
 # --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) --------
-expected_dir="/var/www/dealnibot"
+expected_dir="/srv/apps/dealnibot"
 environment_file="/etc/dealnibot/environment"
 # Grupo dono do EnvironmentFile no host (root:<grupo> 0640).
 runtime_group="dealnibot"

@@ -251,8 +251,8 @@ Consulte [o que cada hook executa](TESTES.md#hooks).
 - Baseline, piso ou teto regravado vai em **commit próprio**, com o motivo.
 - Atualização de dependência não vem com mudança de comportamento; major do
   Dependabot se valida à mão.
-- Mudança em `scripts/deploy/`, `deploy/`, `config/crontab.txt` ou
-  `.env.example` descreve o passo manual no host.
+- Mudança em `scripts/deploy/`, `deploy/` ou `.env.example`
+  descreve o passo manual no host.
 
 ## Documentação
 
@@ -286,7 +286,7 @@ Consulte [o que cada hook executa](TESTES.md#hooks).
 | dependências | `composer check:online` | [REFERENCIAS.md](REFERENCIAS.md#dependências) |
 | `.env.example` / `config/env.schema.php` | `composer check:env` | [OPERACAO.md](OPERACAO.md#variáveis-de-ambiente) e, se for segredo, [SEGURANCA.md](SEGURANCA.md#inventário-de-segredos) |
 | `database/` | `composer check:postgres` | [DADOS.md](DADOS.md#modelo-de-dados) |
-| `deploy/`, `config/crontab.txt` | `composer check:deploy-guards` | [OPERACAO.md](OPERACAO.md#procedimentos-específicos) |
+| `deploy/` | `composer check:deploy-guards` | [OPERACAO.md](OPERACAO.md#procedimentos-específicos) |
 | `.github/` | `composer check:workflows` | [TESTES.md](TESTES.md#ci) e [REFERENCIAS.md](REFERENCIAS.md#ci) |
 | `tests/` | `composer check:tests` | [TESTES.md](TESTES.md#invariantes-críticas) |
 | `comandos/`, roteamento | `composer check` | [FUNCIONALIDADES.md](FUNCIONALIDADES.md#panorama) |

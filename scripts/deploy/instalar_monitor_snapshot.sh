@@ -25,7 +25,7 @@ set -euo pipefail
 bot="dealnibot"
 # --- FIM DOS DADOS; daqui para baixo o código é canônico --------------------
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-if [[ "$(id -u)" != 0 || "$raiz" != "/var/www/$bot" || "${MONITOR_SNAPSHOT_CONFIRM:-}" != "$bot" ]]; then
+if [[ "$(id -u)" != 0 || "$raiz" != "/srv/apps/$bot" || "${MONITOR_SNAPSHOT_CONFIRM:-}" != "$bot" ]]; then
     echo "No host, como root: MONITOR_SNAPSHOT_CONFIRM=$bot scripts/deploy/instalar_monitor_snapshot.sh" >&2
     exit 2
 fi

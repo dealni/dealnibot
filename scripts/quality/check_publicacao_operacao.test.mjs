@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, realpathSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, realpathSync, mkdirSync, writeFileSync, readFileSync, statSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
@@ -55,10 +55,10 @@ case "$1" in
  stop) touch "$STOPPED"; [[ "$FAIL_STEP" != stop ]];;
  start) rm -f "$STOPPED";;
 esac\n`);
-  writeFileSync(join(repo, 'scripts/deploy/publicacao_operacao.sh'), helper.replace('/var/lib/chatbots-publicacao', locks));
-  writeFileSync(join(repo, 'scripts/deploy/publicacao_agendamentos.sh'), agendas.replaceAll('/var/lib/chatbots-publicacao', locks).replaceAll('/etc/cron.d', cron));
+  writeFileSync(join(repo, 'scripts/deploy/publicacao_operacao.sh'), helper.replace('/var/lib/publicacao', locks));
+  writeFileSync(join(repo, 'scripts/deploy/publicacao_agendamentos.sh'), agendas.replaceAll('/var/lib/publicacao', locks).replaceAll('/etc/cron.d', cron));
   writeFileSync(join(repo, 'scripts/deploy/publicacao_processos.php'), '<?php echo 0;');
-  writeFileSync(join(repo, 'scripts/deploy/publicacao_recuperacao.sh'), readFileSync(new URL('../deploy/publicacao_recuperacao.sh', import.meta.url), 'utf8').replaceAll('/var/lib/chatbots-publicacao', locks));
+  writeFileSync(join(repo, 'scripts/deploy/publicacao_recuperacao.sh'), readFileSync(new URL('../deploy/publicacao_recuperacao.sh', import.meta.url), 'utf8').replaceAll('/var/lib/publicacao', locks));
   writeFileSync(join(repo, 'scripts/deploy/publicacao_bundle.php'), '<?php');
   // Stub explícito: estes testes nunca instalam pacotes nem consultam a rede.
   writeFileSync(join(repo, 'scripts/deploy/publicacao_dependencias.sh'), `
@@ -99,7 +99,13 @@ for (const step of ['', 'fetch', 'dependencias', 'backup', 'merge', 'stop', 'dep
         assert.match(events, /systemctl start/);
         assert.match(result.stderr, /disponibilidade anterior restaurada/);
       }
-      if (['deploy', 'deploy_verify'].includes(step)) assert.match(result.stderr, /PUBLICAÇÃO INCOMPLETA/);
+      if (['deploy', 'deploy_verify'].includes(step)) {
+        assert.match(result.stderr, /PUBLICAÇÃO INCOMPLETA/);
+        assert.equal(statSync(join(f.locks, f.bot + '.cron.suspenso')).mode & 0o777, 0o600);
+      }
+      if (['', 'merge', 'stop'].includes(step)) {
+        assert.equal(statSync(join(f.cron, f.bot)).mode & 0o777, 0o644);
+      }
       if (!step) {
         assert.ok(events.indexOf('composer install') < events.indexOf('backup '));
         assert.ok(events.indexOf('composer install') < events.indexOf('systemctl stop'));
@@ -158,7 +164,7 @@ for (const kind of ['cron extra', 'cron relativo', 'timer extra', 'job sem drena
   test(`agendamento: ${kind} recusa checkout e preserva agenda anterior`, () => {
     const f = fixture();
     try {
-      if (kind === 'cron relativo') writeFileSync(join(f.cron, 'extra'), '* * * * * root cd /var/www; php ' + f.bot + '/scripts/job.php\n');
+      if (kind === 'cron relativo') writeFileSync(join(f.cron, 'extra'), '* * * * * root cd /srv/apps; php ' + f.bot + '/scripts/job.php\n');
       if (kind === 'cron extra') writeFileSync(join(f.cron, 'extra'), '* * * * * bot ' + f.repo + '/scripts/job.php\n');
       const r = spawnSync('/bin/bash', [join(f.repo, 'scripts/deploy/publicar.sh'), '--esperado=' + newSha], { encoding: 'utf8', env: { ...f.env, TIMER_EXTRA: kind === 'timer extra' ? '1' : '', BUSY: kind === 'job sem drenar' ? '1' : '0' } });
       assert.equal(r.status, 1, r.stdout + r.stderr);

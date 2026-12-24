@@ -47,7 +47,7 @@ set -euo pipefail
 
 # --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) --------
 bot_slug="dealnibot"
-expected_dir="/var/www/dealnibot"
+expected_dir="/srv/apps/dealnibot"
 environment_file="/etc/dealnibot/environment"
 # Grupo dono do EnvironmentFile no host (root:<grupo> 0640).
 runtime_group="dealnibot"
@@ -367,7 +367,7 @@ fi
 # Compatibilidade para bot que só consegue provar a sessão. Quando há padrão de
 # processo, o PID real acima já cobre tanto screen quanto unit systemd.
 if [[ -n "$worker_screen" && -z "$worker_process_pattern" ]]; then
-    if command -v screen >/dev/null 2>&1 && screen -ls 2>/dev/null | grep -q "$worker_screen"; then
+    if command -v screen >/dev/null 2>&1 && screen -ls 2>/dev/null | grep "$worker_screen" >/dev/null; then
         aprovar "worker vivo na sessão screen '$worker_screen'"
     else
         reprovar "sessão screen '$worker_screen' não encontrada: o worker está parado"

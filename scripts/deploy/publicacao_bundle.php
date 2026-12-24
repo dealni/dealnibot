@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 // Bundle contém somente ferramentas versionadas; nunca inclui ambiente ou dados.
-const RAIZ_BUNDLES = '/var/lib/chatbots-publicacao';
-const RAIZ_CHECKOUTS = '/var/www';
+const RAIZ_BUNDLES = '/var/lib/publicacao';
+const RAIZ_CHECKOUTS = '/srv/apps';
 const UID_BUNDLE = 0;
 const ARQUIVOS_BUNDLE = [
     'scripts/deploy/rollback.sh',

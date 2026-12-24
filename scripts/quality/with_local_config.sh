@@ -8,7 +8,7 @@ set -euo pipefail
 project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # A recusa vem ANTES do `cd`: no checkout de produção este wrapper não pode dar
 # nem o primeiro passo, porque trocaria o ambiente real por um sintético.
-if [[ "$project_dir" == /var/www/* ]]; then
+if [[ "$project_dir" == /srv/apps/* ]]; then
     echo 'Ambiente sintético de qualidade indisponível no diretório de produção.' >&2
     exit 2
 fi

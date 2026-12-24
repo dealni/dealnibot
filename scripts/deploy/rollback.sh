@@ -44,7 +44,7 @@ set -euo pipefail
 
 # --- DADOS DESTE REPOSITÓRIO (a personalização entra só neste bloco) --------
 bot_slug="dealnibot"
-expected_dir="/var/www/dealnibot"
+expected_dir="/srv/apps/dealnibot"
 fpm_service="php8.5-fpm"
 # Instalações isoladas mantêm o socket do pool e têm mestre próprio.
 if [[ -f "/etc/systemd/system/php8.5-fpm-${bot_slug}.service" ]]; then

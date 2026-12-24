@@ -268,7 +268,7 @@ final class ComposerComoRootNoHostTest extends TestCase
 
         self::assertSame(
             1,
-            preg_match('/^expected_dir="\/var\/www\/([a-z0-9]+)"$/m', self::ler('scripts/deploy/deploy.sh'), $partes),
+            preg_match('/^expected_dir="\/srv\/apps\/([a-z0-9]+)"$/m', self::ler('scripts/deploy/deploy.sh'), $partes),
         );
         $bot = $partes[1];
         $operacao = self::ler('docs/OPERACAO.md');
