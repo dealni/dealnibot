@@ -18,7 +18,7 @@ runs:
   steps:
     - name: Preparar Node.js antes de fixar o npm
       if: inputs.install-dependencies == 'true'
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .node-version
         # O npm incluído no Node pode divergir de devEngines.
@@ -27,7 +27,7 @@ runs:
 
     - name: Setup Node.js sem cache
       if: inputs.install-dependencies != 'true'
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .node-version
         # setup-node v6+ auto-detecta packageManager: npm e ativaria o cache
@@ -50,7 +50,7 @@ runs:
 
     - name: Restaurar cache com o npm do projeto
       if: inputs.install-dependencies == 'true'
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .node-version
         cache: npm
